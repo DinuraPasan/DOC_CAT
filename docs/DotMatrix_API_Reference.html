@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DotMatrix Functional Reference</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #34d399;
+            --accent-purple: #c084fc;
+            --accent-amber: #fbbf24;
+            --border-color: #334155;
+            --code-bg: #090d16;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        #sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+            padding: 1.5rem 1rem;
+            z-index: 100;
+        }
+
+        .sidebar-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            margin-bottom: 1.25rem;
+            outline: none;
+        }
+
+        .search-box:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .nav-section {
+            margin-bottom: 1.25rem;
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+            padding-left: 0.5rem;
+        }
+
+        .nav-list {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 0.2rem;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 0.35rem 0.6rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background-color: var(--bg-tertiary);
+            color: var(--accent-blue);
+        }
+
+        /* Main Content */
+        #main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 2.5rem 3rem;
+            max-width: 1200px;
+        }
+
+        header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .header-desc {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+        }
+
+        .badge-container {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background-color: var(--bg-tertiary);
+            color: var(--accent-green);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin: 2.5rem 0 1rem 0;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        h3 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 1.5rem 0 0.75rem 0;
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0 1.5rem 0;
+            background-color: var(--bg-secondary);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        th,
+        td {
+            padding: 0.65rem 0.9rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.85rem;
+        }
+
+        th {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        td code {
+            color: var(--accent-amber);
+            background-color: var(--code-bg);
+            padding: 0.15rem 0.4rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            font-family: monospace;
+        }
+
+        /* Function Cards */
+        .func-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .func-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .func-signature {
+            font-family: monospace;
+            font-size: 0.95rem;
+            color: var(--accent-green);
+            font-weight: 600;
+            word-break: break-all;
+        }
+
+        .dataType {
+            color: #6699ff;
+        }
+
+        .func-type {
+            background-color: var(--bg-tertiary);
+            color: var(--accent-purple);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            margin-left: 0.5rem;
+        }
+
+        .func-desc {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        /* Code Block Container */
+        .code-container {
+            position: relative;
+            background-color: var(--code-bg);
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            margin: 0.75rem 0;
+            overflow: hidden;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.4rem 1rem;
+            background-color: var(--bg-tertiary);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .copy-btn {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            background-color: var(--accent-blue);
+            color: #000;
+        }
+
+        pre {
+            padding: 1rem;
+            overflow-x: auto;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 0.85rem;
+            color: #e2e8f0;
+            line-height: 1.5;
+        }
+
+        /* Syntax Highlighting Colors */
+        .c-kw {
+            color: #f43f5e;
+            font-weight: bold;
+        }
+
+        .c-fn {
+            color: #38bdf8;
+        }
+
+        .c-cm {
+            color: #64748b;
+            font-style: italic;
+        }
+
+        .c-num {
+            color: #f59e0b;
+        }
+
+        .c-var {
+            color: #34d399;
+        }
+
+        /* Toast notification */
+        #toast {
+            visibility: hidden;
+            min-width: 200px;
+            background-color: var(--accent-blue);
+            color: #000;
+            text-align: center;
+            border-radius: 4px;
+            padding: 0.75rem;
+            position: fixed;
+            z-index: 1000;
+            bottom: 30px;
+            right: 30px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Back to Top Button */
+        #backToTop {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            right: 10px;
+            z-index: 999;
+            width: 70px;
+            height: 45px;
+            padding: 0 10px;
+            white-space: nowrap;
+            border: 1px solid var(--accent-blue);
+            border-radius: 50px;
+            background-color: var(--accent-blue);
+            color: var(--bg-primary);
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        #backToTop:hover {
+            background-color: var(--bg-tertiary);
+            color: var(--accent-blue);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <nav id="sidebar">
+        <div class="sidebar-title">DOC_CAT API</div>
+        <div class="sidebar-subtitle">DotMatrix Functional Reference</div>
+
+        <input type="text" id="searchInput" class="search-box" placeholder="Search functions..." onkeyup="filterNav()">
+
+        <div class="nav-section">
+            <div class="nav-section-title"><a href="#main-content"
+                    style="color: inherit; text-decoration: none;">Getting Started</a></div>
+            <ul class="nav-list">
+                <li class="nav-item"><a href="#overview" class="nav-link">Overview & Architecture</a></li>
+                <li class="nav-item"><a href="#basic-example" class="nav-link">Basic Example</a></li>
+                <li class="nav-item"><a href="#initialization" class="nav-link">DotMatrix(int, int, uint8_t*)</a></li>
+            </ul>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title"><a href="#pixel-control-methods"
+                    style="color: inherit; text-decoration: none;">Pixel & Framebuffer Control</a></div>
+            <ul class="nav-list">
+                <li class="nav-item"><a href="#Set" class="nav-link">Set(int, int, bool)</a></li>
+                <li class="nav-item"><a href="#SetAll" class="nav-link">SetAll(bool)</a></li>
+            </ul>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title"><a href="#bitmap-text-methods"
+                    style="color: inherit; text-decoration: none;">Bitmap & Text Rendering</a></div>
+            <ul class="nav-list">
+                <li class="nav-item"><a href="#DrawBitmap" class="nav-link">DrawBitmap(bool, int[], byte[])</a></li>
+                <li class="nav-item"><a href="#Text" class="nav-link">Text(char[], bool, int[])</a></li>
+                <li class="nav-item"><a href="#eeprom-font-table" class="nav-link">EEPROM Font Memory Map</a></li>
+            </ul>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title"><a href="#geometric-primitives"
+                    style="color: inherit; text-decoration: none;">Geometric Drawing Primitives</a></div>
+            <ul class="nav-list">
+                <li class="nav-item"><a href="#Line" class="nav-link">Line(int, int, int, int, bool)</a></li>
+                <li class="nav-item"><a href="#Rectangle" class="nav-link">Rectangle(int, int, int, int, bool, bool)</a></li>
+                <li class="nav-item"><a href="#Circle" class="nav-link">Circle(int, int, int, bool, bool)</a></li>
+                <li class="nav-item"><a href="#Trangale" class="nav-link">Trangale(int, int, int, int, int, int, bool)</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <header>
+            <h1>DotMatrix Functional Reference</h1>
+            <div class="header-desc">Complete Arduino API reference for the
+                <a href="https://github.com/DinuraPasan/DOC_CAT/blob/main/src/DotMatrix.cpp"
+                    style="color: inherit; text-decoration: none;">DotMatrix</a>
+                LED dot-matrix framebuffer, bitmap renderer, geometric graphics engine, and EEPROM font controller.
+            </div>
+            <div class="badge-container">
+                <span class="badge">Version 1.2.0</span>
+                <span class="badge">Framebuffer Graphics Engine</span>
+                <span class="badge">EEPROM Font Support</span>
+                <span class="badge">DOC_CAT Library</span>
+            </div>
+        </header>
+
+        <!-- Overview -->
+        <section id="overview">
+            <h2>Overview & Architecture</h2>
+            <p>The
+                <code><a href="https://github.com/DinuraPasan/DOC_CAT/blob/main/src/DotMatrix.cpp" style="color: inherit; text-decoration: none;">DotMatrix</a></code>
+                class provides hardware-agnostic framebuffer graphics processing for LED dot-matrix displays in the
+                Arduino environment. Rather than binding directly to a specific driver IC, all rendering operations pack
+                pixel states into a user-allocated RAM byte buffer (1 bit per LED). This decouples graphics rendering
+                from physical shifting, enabling seamless integration with shift registers (such as
+                <code>HC74595</code>), MAX7219, HT16K33, or custom multiplexed row/column drivers.
+            </p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Parameter / Concept</th>
+                        <th>Specification / Formula</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Buffer Sizing</strong></td>
+                        <td><code>(width * height) / 8</code> (or <code>+ 1</code> if remainder &gt; 0)</td>
+                        <td>Each byte holds 8 monochrome pixel states packed linearly row by row.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Coordinate System</strong></td>
+                        <td>Origin <code>(0, 0)</code> at top-left corner</td>
+                        <td><code>x</code> spans <code>0 .. width - 1</code>; <code>y</code> spans <code>0 .. height - 1</code>.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Hardware Output</strong></td>
+                        <td>User-defined <code>write()</code> routine</td>
+                        <td>Methods modify RAM immediately; user transfers buffer bytes to driver hardware.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Basic Example -->
+        <section id="basic-example">
+            <h2>Basic Example</h2>
+            <p>Below is a complete initialization and rendering skeleton using the
+                <code><a href="https://github.com/DinuraPasan/DOC_CAT/blob/main/src/DotMatrix.cpp" style="color: inherit; text-decoration: none;">DotMatrix</a></code>
+                class included within the DOC_CAT library.
+            </p>
+            <div class="code-container">
+                <div class="code-header">
+                    <span>Arduino</span>
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                </div>
+                <pre><code><span class="c-cm">// Include DOC_CAT header file</span>
+<span class="c-kw">#include</span> <span class="c-var">&lt;DOC_CAT.h&gt;</span>
+
+<span class="c-cm">// Allocate RAM framebuffer for an 8x8 matrix (64 pixels / 8 bits = 8 bytes)</span>
+<span class="c-kw">byte</span> displayBuffer[<span class="c-num">8</span>];
+
+<span class="c-cm">// Instantiate DotMatrix controller for an 8x8 display</span>
+<span class="c-fn">DotMatrix</span> Matrix(<span class="c-num">8</span>, <span class="c-num">8</span>, displayBuffer);
+
+<span class="c-kw">void</span> <span class="c-fn">setup</span>() {
+    <span class="c-cm">// Clear all pixels in the framebuffer</span>
+    Matrix.<span class="c-fn">SetAll</span>(<span class="c-kw">false</span>);
+}
+
+<span class="c-kw">void</span> <span class="c-fn">loop</span>() {
+    <span class="c-cm">// Draw a diagonal line from (0, 0) to (7, 7)</span>
+    Matrix.<span class="c-fn">Line</span>(<span class="c-num">0</span>, <span class="c-num">0</span>, <span class="c-num">7</span>, <span class="c-num">7</span>, <span class="c-kw">true</span>);
+    
+    <span class="c-cm">// Transfer displayBuffer[] to your LED matrix driver IC (e.g., 74HC595, MAX7219)</span>
+    <span class="c-fn">writeToDriver</span>();
+}
+
+<span class="c-kw">void</span> <span class="c-fn">writeToDriver</span>() {
+    <span class="c-cm">// Implement hardware SPI, I2C, or shiftOut transfer using displayBuffer[]</span>
+}</code></pre>
+            </div>
+        </section>
+
+        <!-- Initialization & Constructor -->
+        <section id="initialization">
+            <h2>Initialization & Constructor</h2>
+
+            <div class="func-card" id="DotMatrix_constructor">
+                <div class="func-header">
+                    <div class="func-signature"><span style="color: #c084fc;">DotMatrix</span>(<span
+                            class="dataType">int</span> width, <span class="dataType">int</span> height, <span
+                            class="dataType">uint8_t</span> *buffer)</div>
+                    <div class="func-type">Constructor</div>
+                </div>
+                <div class="func-desc">Initializes the DotMatrix graphics controller instance by binding the logical
+                    matrix dimensions to an external byte array framebuffer.</div>
+                <div class="code-container">
+                    <div class="code-header">
+                        <span>Arduino</span>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                    <pre><code><span class="c-cm">// Parameters:
+//   width  - Matrix horizontal resolution in pixels
+//   height - Matrix vertical resolution in pixels
+//   buffer - Pointer to user-allocated byte array of size ceil((width * height) / 8.0)
+</span>
+<span class="c-kw">#include</span> <span class="c-var">&lt;DOC_CAT.h&gt;</span>
+
+<span class="c-kw">uint8_t</span> displayBuffer[<span class="c-num">8</span>];         <span class="c-cm">// 8 bytes = 64 bits for an 8x8 matrix</span>
+<span class="c-fn">DotMatrix</span> Matrix(<span class="c-num">8</span>, <span class="c-num">8</span>, displayBuffer); <span class="c-cm">// Bind 8x8 matrix to displayBuffer</span></code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pixel & Framebuffer Control Methods -->
+        <section id="pixel-control-methods">
+            <h2>Pixel & Framebuffer Control</h2>
+
+            <div class="func-card" id="Set">
+                <div class="func-header">
+                    <div class="func-signature"><span class="dataType">void</span> Set(<span
+                            class="dataType">int</span> x, <span class="dataType">int</span> y, <span
+                            class="dataType">bool</span> state)</div>
+                    <div class="func-type">Pixel Control</div>
+                </div>
+                <div class="func-desc">Sets or clears an individual pixel at coordinate <code>(x, y)</code> inside the
+                    RAM framebuffer. Automatically performs bounds checking to prevent out-of-range memory writes.</div>
+                <div class="code-container">
+                    <div class="code-header">
+                        <span>Arduino</span>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                    <pre><code><span class="c-cm">// Parameters:
+//   x     - Horizontal pixel coordinate (0 to width - 1)
+//   y     - Vertical pixel coordinate (0 to height - 1)
+//   state - Pixel logic state (true = ON / 1, false = OFF / 0)
+</span>
+Matrix.<span class="c-fn">Set</span>(<span class="c-num">0</span>, <span class="c-num">0</span>, <span class="c-kw">true</span>);  <span class="c-cm">// Turn ON pixel at top-left corner (0, 0)</span>
+Matrix.<span class="c-fn">Set</span>(<span class="c-num">3</span>, <span class="c-num">4</span>, <span class="c-kw">false</span>); <span class="c-cm">// Turn OFF pixel at coordinate (3, 4)</span></code></pre>
+                </div>
+            </div>
+
+            <div class="func-card" id="SetAll">
+                <div class="func-header">
+                    <div class="func-signature"><span class="dataType">void</span> SetAll(<span
+                            class="dataType">bool</span> state)</div>
+                    <div class="func-type">Framebuffer Control</div>
+                </div>
+                <div class="func-desc">Fills the entire dot-matrix framebuffer with a uniform state, turning all
+                    pixels ON or clearing the entire display buffer to OFF.</div>
+                <div class="code-container">
+                    <div class="code-header">
+                        <span>Arduino</span>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                    <pre><code><span class="c-cm">// Parameters:
+//   state - Global pixel state (true = all LEDs ON, false = clear all LEDs)
+</span>
+Matrix.<span class="c-fn">SetAll</span>(<span class="c-kw">true</span>);  <span class="c-cm">// Illuminate all pixels in the matrix</span>
+delay(<span class="c-num">500</span>);
+Matrix.<span class="c-fn">SetAll</span>(<span class="c-kw">false</span>); <span class="c-cm">// Clear the entire framebuffer</span></code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bitmap & Text Rendering Methods -->
+        <section id="bitmap-text-methods">
+            <h2>Bitmap & Text Rendering</h2>
+
+            <div class="func-card" id="DrawBitmap">
+                <div class="func-header">
+                    <div class="func-signature"><span class="dataType">void</span> DrawBitmap(<span
+                            class="dataType">bool</span> invert, <span class="dataType">int</span> bitmap[<span
+                            class="c-num">8</span>], <span class="dataType">byte</span> data[])</div>
+                    <div class="func-type">Bitmap Engine</div>
+                </div>
+                <div class="func-desc">Renders an arbitrary binary sprite or bitmap array into the framebuffer with
+                    support for polarity inversion, viewport cropping, destination offsets, and source panning/scrolling.</div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th><code>bitmap[]</code> Index</th>
+                            <th>Parameter Name</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>bitmap[0]</code></td>
+                            <td><code>Display_Width</code></td>
+                            <td>Width of the target rendering window in pixels.</td>
+                        </tr>
+                        <tr>
+                            <td><code>bitmap[1]</code></td>
+                            <td><code>Display_Height</code></td>
+                            <td>Height of the target rendering window in pixels.</td>
+                        </tr>
+                        <tr>
+                            <td><code>bitmap[2]</code></td>
+                            <td><code>Array_Width_Bytes</code></td>
+                            <td>Width of the source bitmap array measured in bytes (1 byte = 8 pixels).</td>
+                        </tr>
+                        <tr>
+                            <td><code>bitmap[3]</code></td>
+                            <td><code>Array_Height</code></td>
+                            <td>Height of the source bitmap array in pixel rows.</td>
+                        </tr>
+                        <tr>
+                            <td><code>bitmap[4]</code></td>
+                            <td><code>Start_X</code></td>
+                            <td>Destination X offset on the dot matrix.</td>
+                        </tr>
+                        <tr>
+                            <td><code>bitmap[5]</code></td>
+                            <td><code>Start_Y</code></td>
+                            <td>Destination Y offset on the dot matrix.</td>
+                        </tr>
+                        <tr>
+                            <td><code>bitmap[6]</code></td>
+                            <td><code>Move_X</code></td>
+                            <td>Horizontal source pan/crop offset (used for horizontal scrolling).</td>
+                        </tr>
+                        <tr>
+                            <td><code>bitmap[7]</code></td>
+                            <td><code>Move_Y</code></td>
+                            <td>Vertical source pan/crop offset (used for vertical scrolling).</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="code-container">
+                    <div class="code-header">
+                        <span>Arduino</span>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                    <pre><code><span class="c-cm">// Define an 8x8 diagonal bitmap pattern (1 byte wide x 8 rows tall)</span>
+<span class="c-kw">byte</span> glyphBitmap[] = {
+    B00000001,
+    B00000010,
+    B00000100,
+    B00001000,
+    B00010000,
+    B00100000,
+    B01000000,
+    B10000000
+};
+
+<span class="c-cm">// { Display_Width, Display_Height, Array_Width_Bytes, Array_Height, Start_X, Start_Y, Move_X, Move_Y }</span>
+<span class="c-kw">int</span> bitmapConfig[<span class="c-num">8</span>] = { <span class="c-num">8</span>, <span class="c-num">8</span>, <span class="c-num">1</span>, <span class="c-num">8</span>, <span class="c-num">0</span>, <span class="c-num">0</span>, <span class="c-num">0</span>, <span class="c-num">0</span> };
+
+<span class="c-cm">// Draw bitmap with normal polarity (invert = true)</span>
+Matrix.<span class="c-fn">DrawBitmap</span>(<span class="c-kw">true</span>, bitmapConfig, glyphBitmap);</code></pre>
+                </div>
+            </div>
+
+            <div class="func-card" id="Text">
+                <div class="func-header">
+                    <div class="func-signature"><span class="dataType">void</span> Text(<span
+                            class="dataType">char</span> text[], <span class="dataType">bool</span> pixelState, <span
+                            class="dataType">int</span> drawParams[<span class="c-num">6</span>])</div>
+                    <div class="func-type">Text Rendering</div>
+                </div>
+                <div class="func-desc">Renders a null-terminated ASCII character string onto the dot matrix by looking
+                    up 8x8 character glyphs pre-stored in non-volatile EEPROM memory. Supports smooth horizontal and
+                    vertical scrolling via viewport offsets.</div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th><code>drawParams[]</code> Index</th>
+                            <th>Parameter Name</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>drawParams[0]</code></td>
+                            <td><code>Display_Width</code></td>
+                            <td>Visible viewport width on the matrix in pixels.</td>
+                        </tr>
+                        <tr>
+                            <td><code>drawParams[1]</code></td>
+                            <td><code>Display_Height</code></td>
+                            <td>Visible viewport height on the matrix in pixels (typically 8).</td>
+                        </tr>
+                        <tr>
+                            <td><code>drawParams[2]</code></td>
+                            <td><code>Start_X</code></td>
+                            <td>Destination X position offset on the display.</td>
+                        </tr>
+                        <tr>
+                            <td><code>drawParams[3]</code></td>
+                            <td><code>Start_Y</code></td>
+                            <td>Destination Y position offset on the display.</td>
+                        </tr>
+                        <tr>
+                            <td><code>drawParams[4]</code></td>
+                            <td><code>Move_X</code></td>
+                            <td>Horizontal scroll offset in pixels (increment to scroll text left).</td>
+                        </tr>
+                        <tr>
+                            <td><code>drawParams[5]</code></td>
+                            <td><code>Move_Y</code></td>
+                            <td>Vertical scroll offset in pixels.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="code-container">
+                    <div class="code-header">
+                        <span>Arduino</span>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                    <pre><code><span class="c-cm">// Prerequisite: Provision EEPROM font table once using EEPROM_Write_Font.ino</span>
+<span class="c-kw">char</span> messageText[] = <span class="c-var">"Hello World"</span>;
+
+<span class="c-cm">// { Display_Width, Display_Height, Start_X, Start_Y, Move_X, Move_Y }</span>
+<span class="c-kw">int</span> textConfig[<span class="c-num">6</span>] = { <span class="c-num">8</span>, <span class="c-num">8</span>, <span class="c-num">0</span>, <span class="c-num">0</span>, <span class="c-num">0</span>, <span class="c-num">0</span> };
+
+<span class="c-cm">// Scroll string horizontally across the 8x8 matrix (8 pixels per character)</span>
+<span class="c-kw">for</span> (<span class="c-kw">int</span> i = <span class="c-num">0</span>; i &lt; strlen(messageText) * <span class="c-num">8</span>; i++) {
+    textConfig[<span class="c-num">4</span>] = i;
+    Matrix.<span class="c-fn">Text</span>(messageText, <span class="c-kw">true</span>, textConfig);
+}</code></pre>
+                </div>
+            </div>
+
+            <!-- EEPROM Font Table Block -->
+            <div class="func-card" id="eeprom-font-table">
+                <div class="func-header">
+                    <div class="func-signature">EEPROM Font Storage Layout (95 ASCII Characters)</div>
+                    <div class="func-type">Memory Architecture</div>
+                </div>
+                <div class="func-desc"><code>DotMatrix::Text()</code> reads 8x8 glyphs directly from microcontroller
+                    EEPROM to conserve SRAM. Before calling <code>Text()</code>, flash the
+                    <code>EEPROM_Write_Font.ino</code> sketch once to provision the 855-byte font table.
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>EEPROM Address Range</th>
+                            <th>Size</th>
+                            <th>Contents & Structure</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>0x0000 – 0x005E</code> (0 – 94)</td>
+                            <td>95 Bytes</td>
+                            <td>ASCII lookup key table (<code>'A'-'Z'</code>, <code>'a'-'z'</code>, <code>'0'-'9'</code>, symbols, space).</td>
+                        </tr>
+                        <tr>
+                            <td><code>0x005F – 0x0356</code> (95 – 854)</td>
+                            <td>760 Bytes</td>
+                            <td>95 contiguous 8x8 bitmap glyphs (8 bytes per character; offset = <code>95 + (index * 8)</code>).</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Geometric Drawing Primitives -->
+        <section id="geometric-primitives">
+            <h2>Geometric Drawing Primitives</h2>
+
+            <div class="func-card" id="Line">
+                <div class="func-header">
+                    <div class="func-signature"><span class="dataType">void</span> Line(<span
+                            class="dataType">int</span> x, <span class="dataType">int</span> y, <span
+                            class="dataType">int</span> xx, <span class="dataType">int</span> yy, <span
+                            class="dataType">bool</span> pixelState)</div>
+                    <div class="func-type">2D Primitive</div>
+                </div>
+                <div class="func-desc">Draws a straight line segment between start point <code>(x, y)</code> and end
+                    point <code>(xx, yy)</code>, handling vertical, horizontal, and sloped lines.</div>
+                <div class="code-container">
+                    <div class="code-header">
+                        <span>Arduino</span>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                    <pre><code><span class="c-cm">// Parameters:
+//   x          - Starting horizontal coordinate
+//   y          - Starting vertical coordinate
+//   xx         - Ending horizontal coordinate
+//   yy         - Ending vertical coordinate
+//   pixelState - Pixel state for the line (true = ON, false = OFF)
+</span>
+Matrix.<span class="c-fn">Line</span>(<span class="c-num">0</span>, <span class="c-num">0</span>, <span class="c-num">5</span>, <span class="c-num">5</span>, <span class="c-kw">true</span>); <span class="c-cm">// Draw diagonal line from (0, 0) to (5, 5)</span></code></pre>
+                </div>
+            </div>
+
+            <div class="func-card" id="Rectangle">
+                <div class="func-header">
+                    <div class="func-signature"><span class="dataType">void</span> Rectangle(<span
+                            class="dataType">int</span> x, <span class="dataType">int</span> y, <span
+                            class="dataType">int</span> width, <span class="dataType">int</span> height, <span
+                            class="dataType">bool</span> fill, <span class="dataType">bool</span> outline)</div>
+                    <div class="func-type">2D Primitive</div>
+                </div>
+                <div class="func-desc">Draws a rectangle anchored at top-left corner <code>(x, y)</code> with
+                    independent boolean controls for interior fill and border outline states.</div>
+                <div class="code-container">
+                    <div class="code-header">
+                        <span>Arduino</span>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                    <pre><code><span class="c-cm">// Parameters:
+//   x       - Top-left horizontal coordinate
+//   y       - Top-left vertical coordinate
+//   width   - Rectangle width span in pixels
+//   height  - Rectangle height span in pixels
+//   fill    - Interior fill pixel state (true = ON, false = OFF)
+//   outline - Border outline pixel state (true = ON, false = OFF)
+</span>
+Matrix.<span class="c-fn">Rectangle</span>(<span class="c-num">0</span>, <span class="c-num">0</span>, <span class="c-num">4</span>, <span class="c-num">4</span>, <span class="c-kw">true</span>, <span class="c-kw">false</span>);  <span class="c-cm">// Solid filled 4x4 interior with OFF border</span>
+Matrix.<span class="c-fn">Rectangle</span>(<span class="c-num">1</span>, <span class="c-num">1</span>, <span class="c-num">6</span>, <span class="c-num">6</span>, <span class="c-kw">false</span>, <span class="c-kw">true</span>);  <span class="c-cm">// Hollow 6x6 rectangle outline only</span></code></pre>
+                </div>
+            </div>
+
+            <div class="func-card" id="Circle">
+                <div class="func-header">
+                    <div class="func-signature"><span class="dataType">void</span> Circle(<span
+                            class="dataType">int</span> x, <span class="dataType">int</span> y, <span
+                            class="dataType">int</span> radius, <span class="dataType">bool</span> outline, <span
+                            class="dataType">bool</span> fill)</div>
+                    <div class="func-type">2D Primitive</div>
+                </div>
+                <div class="func-desc">Draws a circle centered at <code>(x, y)</code> with the specified pixel radius,
+                    supporting independent outline and interior fill states.</div>
+                <div class="code-container">
+                    <div class="code-header">
+                        <span>Arduino</span>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                    <pre><code><span class="c-cm">// Parameters:
+//   x       - Circle center horizontal coordinate
+//   y       - Circle center vertical coordinate
+//   radius  - Circle radius in pixels
+//   outline - Perimeter pixel state (true = ON, false = OFF)
+//   fill    - Interior fill pixel state (true = ON, false = OFF)
+</span>
+Matrix.<span class="c-fn">Circle</span>(<span class="c-num">3</span>, <span class="c-num">3</span>, <span class="c-num">3</span>, <span class="c-kw">true</span>, <span class="c-kw">false</span>); <span class="c-cm">// Draw hollow circle outline centered at (3, 3)</span>
+Matrix.<span class="c-fn">Circle</span>(<span class="c-num">4</span>, <span class="c-num">4</span>, <span class="c-num">2</span>, <span class="c-kw">true</span>, <span class="c-kw">true</span>);  <span class="c-cm">// Draw solid filled circle of radius 2</span></code></pre>
+                </div>
+            </div>
+
+            <div class="func-card" id="Trangale">
+                <div class="func-header">
+                    <div class="func-signature"><span class="dataType">void</span> Trangale(<span
+                            class="dataType">int</span> x1, <span class="dataType">int</span> y1, <span
+                            class="dataType">int</span> x2, <span class="dataType">int</span> y2, <span
+                            class="dataType">int</span> x3, <span class="dataType">int</span> y3, <span
+                            class="dataType">bool</span> outline)</div>
+                    <div class="func-type">2D Primitive</div>
+                </div>
+                <div class="func-desc">Draws a triangle wireframe connecting three arbitrary vertex coordinates
+                    <code>(x1, y1)</code>, <code>(x2, y2)</code>, and <code>(x3, y3)</code>. (Note: Method name
+                    <code>Trangale</code> matches the library C++ symbol signature.)</div>
+                <div class="code-container">
+                    <div class="code-header">
+                        <span>Arduino</span>
+                        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    </div>
+                    <pre><code><span class="c-cm">// Parameters:
+//   x1, y1  - First triangle vertex coordinates
+//   x2, y2  - Second triangle vertex coordinates
+//   x3, y3  - Third triangle vertex coordinates
+//   outline - Edge pixel state (true = ON, false = OFF)
+</span>
+Matrix.<span class="c-fn">Trangale</span>(<span class="c-num">0</span>, <span class="c-num">0</span>, <span class="c-num">0</span>, <span class="c-num">7</span>, <span class="c-num">7</span>, <span class="c-num">7</span>, <span class="c-kw">true</span>); <span class="c-cm">// Draw triangle connecting (0,0), (0,7), and (7,7)</span></code></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Notification Toast -->
+    <div id="toast">Copied to clipboard!</div>
+
+    <!-- Back to Top Button -->
+    <button id="backToTop" onclick="scrollToTop()" title="Back to Top"><strong>⬆</strong></button>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Search Filter Functionality
+        function filterNav() {
+            const query = document.getElementById('searchInput').value
+                .toLowerCase()
+                .replace(/\*/g, '')
+                .trim();
+
+            const searchWords = query.split(/\s+/).filter(Boolean);
+            const sections = document.querySelectorAll('.nav-section');
+
+            sections.forEach(section => {
+                const title = section.querySelector('.nav-section-title');
+                const navItems = section.querySelectorAll('.nav-item');
+
+                const titleText = title.textContent.toLowerCase()
+                    .replace(/\s+/g, ' ').trim();
+
+                const titleMatch = searchWords.every(word =>
+                    titleText.includes(word)
+                );
+
+                let hasMatch = false;
+
+                navItems.forEach(item => {
+                    const itemText = item.textContent.toLowerCase()
+                        .replace(/\s+/g, ' ').trim();
+
+                    const itemMatch = searchWords.every(word =>
+                        itemText.includes(word)
+                    );
+
+                    item.style.display = (itemMatch || titleMatch) ? 'block' : 'none';
+
+                    if (itemMatch) hasMatch = true;
+                });
+
+                section.style.display = (titleMatch || hasMatch) ? 'block' : 'none';
+            });
+        }
+
+        // Clipboard Copy Handler with Fallback & Visual Feedback
+        function copyCode(buttonElement) {
+            const container = buttonElement.closest('.code-container');
+            const codeBlock = container.querySelector('code');
+            const codeText = codeBlock.innerText || codeBlock.textContent;
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(codeText).then(() => {
+                    showToast(buttonElement);
+                }).catch(err => {
+                    fallbackCopy(codeText, buttonElement);
+                });
+            } else {
+                fallbackCopy(codeText, buttonElement);
+            }
+        }
+
+        function fallbackCopy(text, buttonElement) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.top = "0";
+            textArea.style.left = "0";
+            textArea.style.opacity = "0";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast(buttonElement);
+            } catch (err) {
+                console.error('Fallback copy failed: ', err);
+            }
+
+            document.body.removeChild(textArea);
+        }
+
+        function showToast(buttonElement) {
+            const originalText = buttonElement.textContent;
+            buttonElement.textContent = 'Copied!';
+            buttonElement.style.backgroundColor = 'var(--accent-green)';
+            buttonElement.style.color = '#000';
+
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                buttonElement.textContent = originalText;
+                buttonElement.style.backgroundColor = '';
+                buttonElement.style.color = '';
+                toast.classList.remove('show');
+            }, 1800);
+        }
+
+        // Back to Top Functionality
+        const backToTop = document.getElementById("backToTop");
+
+        window.addEventListener("scroll", () => {
+            backToTop.style.display = window.scrollY > 50 ? "block" : "none";
+        });
+
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        }
+    </script>
+</body>
+
+</html>

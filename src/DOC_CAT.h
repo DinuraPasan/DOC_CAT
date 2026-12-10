@@ -40,15 +40,15 @@ class HC74595 {
 
 class DotMatrix {
   public:
-    DotMatrix(int X, int Y, uint8_t *A);
-    void Set(int x, int y, bool type);
-    void SetAll(bool type);
-    void Dotset(bool type, int DD[8], byte val[]);
-    void Text(char T[], bool type, int D[6]);
-    void Line(int x, int y, int xx, int yy, bool type);
-    void Rect(int x, int y, int width, int height, bool outline, bool colour);
-    void Circle(int x, int y, int r, bool outline, bool colour);
-    void Trangale(int x, int y, int xx, int yy, int xxx, int yyy, bool outline);
+    DotMatrix(int width, int height, uint8_t *buffer);
+    void Set(int x, int y, bool state);
+    void SetAll(bool state);
+    void DrawBitmap(bool invert, int bitmap[8], byte data[]);
+    void Text(char text[], bool pixelState, int drawParams[6]);
+    void Line(int x, int y, int xx, int yy, bool pixelState);
+    void Rectangle(int x, int y, int width, int height, bool fill, bool outline);
+    void Circle(int x, int y, int radius, bool outline, bool fill);
+    void Trangale(int x1, int y1, int x2, int y2, int x3, int y3, bool outline);
   private:
     int _X;
     int _Y;
