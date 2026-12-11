@@ -1,6 +1,7 @@
-//  Produced by Dinura Pasan in February 2023 and distributed free of charge.
-//  Controlling the LED Dot Matrix from within the Arduino environment.
-//  Source Code --> https://github.com/DinuraPasan/DOC_CAT/
+// DOC_CAT DotMatrix library developed by Dinura Pasan in November 2023.
+// Provides Arduino support for controlling LED dot matrix display.
+
+// Source code: https://github.com/DinuraPasan/DOC_CAT/
 
 #include <Arduino.h>
 #include <EEPROM.h>
@@ -37,6 +38,14 @@ void DotMatrix::SetAll(bool state) {
 /// Draws a bitmap pattern onto the dot matrix with optional pixel inversion and boundary handling.
 /// @param invert Drawing mode (true = normal, false = inverted).
 /// @param bitmap Array containing bitmap dimensions, boundaries, and destination coordinates.
+///                 [0] Display_Width           : width of region to draw
+///                 [1] Display_Height          : height of region to draw
+///                 [2] Array_Width_for_bytes   : source bitmap width in bytes (1 byte = 8 pixels)
+///                 [3] Array_Height            : source bitmap height in rows
+///                 [4] Start_X                 : destination X offset on the matrix
+///                 [5] Start_Y                 : destination Y offset on the matrix
+///                 [6] Move_X                  : horizontal source crop or pan offset
+///                 [7] Move_Y                  : vertical source crop or pan offset
 /// @param data Pointer to the bitmap pixel data.
 void DotMatrix::DrawBitmap(bool invert, int bitmap[8], byte data[]) {
   if (bitmap[0] > 0 && bitmap[1] > 0 && bitmap[2] > 0 && bitmap[3] > 0) {
@@ -58,6 +67,12 @@ void DotMatrix::DrawBitmap(bool invert, int bitmap[8], byte data[]) {
 /// @param text Null-terminated text string to display.
 /// @param pixelState Pixel state (true = ON, false = OFF).
 /// @param drawParams Array containing display position, dimensions, and drawing parameters.
+///                     [0] Display_Width  : visible width on the matrix (e.g., 8)
+///                     [1] Display_Height : visible height on the matrix (e.g., 8)
+///                     [2] Start_X        : destination X offset on the matrix (e.g., 0)
+///                     [3] Start_Y        : destination Y offset on the matrix (e.g., 0)
+///                     [4] Move_X         : horizontal scroll offset, updated in loop() (e.g., 0)
+///                     [5] Move_Y         : vertical scroll offset (e.g., 0)
 void DotMatrix::Text(char text[], bool pixelState, int drawParams[6]) {
   byte V[strlen(text) * 8];
   int DD[8] = {drawParams[0], drawParams[1], strlen(text), 8, drawParams[2], drawParams[3], drawParams[4], drawParams[5]};

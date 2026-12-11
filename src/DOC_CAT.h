@@ -1,8 +1,9 @@
-//  Produced by Dinura Pasan in February 2023 and distributed free of charge.
-//  Source Code --> https://github.com/DinuraPasan/DOC_CAT/
+// DOC_CAT library developed by Dinura Pasan in November 2023.
+// Source code: https://github.com/DinuraPasan/DOC_CAT/
 
 #ifndef DOC_CAT_h
 #define DOC_CAT_h
+
 #include <Arduino.h>
 #include <Wire.h>
 #include <EEPROM.h>
