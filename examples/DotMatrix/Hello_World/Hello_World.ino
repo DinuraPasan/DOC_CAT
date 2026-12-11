@@ -23,7 +23,7 @@
 //           +  |
 //           .  |
 //           .  |
-//           . \|/
+//           .  V
 //           9  X
 
 // Prerequisite step:
@@ -67,10 +67,10 @@ void loop() {
     // Syntax: Text(char[] , bool type, int[])
     Matrix.Text(messageText, true, textConfig);
 
-    // Push `displayBuffer[]` to your LED Matrix Driver IC
+    // Push `displayBuffer[]` to your LED Matrix Driver IC.
     write();
 
-    // Advance the horizontal pan/scroll offset for the next frame
+    // Advance the horizontal pan/scroll offset for the next frame.
     textConfig[4] = i;
   }
 }

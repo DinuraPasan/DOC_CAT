@@ -123,7 +123,7 @@ const char Key[] = {
 void setup() {
   Serial.begin(9600);
 
-  // Print total available EEPROM size for the target ATmega microcontroller
+  // Print total available EEPROM size for the target ATmega microcontroller.
   Serial.println(String(EEPROM.length()) + " byts from this ATMega Chip EEPROM Length");
 
   // Populate EEPROM in sequence:
@@ -137,10 +137,10 @@ void setup() {
   Serial.println("EEPROM Write Finish");
 }
 
-// Nothing runs continuously; provisioning happens once during setup()
+// Nothing runs continuously; provisioning happens once during setup().
 void loop() {}
 
-// Overwrites every EEPROM address with 0x00
+// Overwrites every EEPROM address with 0x00.
 void Clear() {
   for (int i = 0; i < EEPROM.length(); i++) {
     EEPROM.write(i, 0);
@@ -148,7 +148,7 @@ void Clear() {
   Serial.println("EEPROM All Index Clear");
 }
 
-// Writes the 95-character lookup table into EEPROM addresses 0 through 94
+// Writes the 95-character lookup table into EEPROM addresses 0 through 94.
 void Key_Write() {
   for (int i = 0; i <= 94; i++) {
     EEPROM.write(i, Key[i]);
@@ -156,15 +156,15 @@ void Key_Write() {
   Serial.println("EEPROM Write Key_Array Finish");
 }
 
-// Serializes each 64-bit glyph into 8 individual bytes (row by row)
+// Serializes each 64-bit glyph into 8 individual bytes (row by row).
 // and writes them sequentially to EEPROM starting at index 95.
 // Total font bytes written = 95 glyphs * 8 bytes = 760 bytes (addresses 95..854).
 void KEY_FONT_Write() {
-  int index = 95;  // Start immediately after the 95-byte Key[] table (0..94)
+  int index = 95;  // Start immediately after the 95-byte Key[] table (0..94).
 
-  for (int k = 0; k < 95; k++) {   // Loop through all 95 characters
-    for (int i = 0; i < 8; i++) {  // Extract each of the 8 bytes from the uint64_t glyph
-      // Shift right by (i * 8) bits and mask the lowest 8 bits to get one byte
+  for (int k = 0; k < 95; k++) {   // Loop through all 95 characters.
+    for (int i = 0; i < 8; i++) {  // Extract each of the 8 bytes from the uint64_t glyph.
+      // Shift right by (i * 8) bits and mask the lowest 8 bits to get one byte.
       byte row = (KEY_FONT[k] >> i * 8) & 0xFF;
       EEPROM.write(index, row);
       index++;
