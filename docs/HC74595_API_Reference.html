@@ -453,13 +453,13 @@
     <main id="main-content">
         <header>
             <h1>HC74595 API Reference</h1>
-            <div class="header-desc">Complete Arduino API reference for Texas Instruments / NXP
+            <div class="header-desc">Complete Arduino API reference for Texas Instruments/ NXP
                 <a href="https://www.ti.com/product/SN74HC595"
                     style="color: inherit; text-decoration: none;">SN74HC595</a>
                 8-bit serial-in, parallel-out shift registers.
             </div>
             <div class="badge-container">
-                <span class="badge">Version 1.2.0</span>
+                <span class="badge">Version 1.3.0</span>
                 <span class="badge">SPI / GPIO Protocol</span>
                 <span class="badge">SN74HC595</span>
                 <span class="badge">DOC_CAT Library</span>
@@ -654,7 +654,7 @@ Shift.<span class="c-fn">NumberToBinary</span>(<span class="c-num">12345</span>,
                     </div>
                     <pre><code><span class="c-cm">// Parameters:
 //   value   - ASCII character (e.g., 'A', 'Z') to convert to binary
-//   reverse - Bit-mapping direction selector (true or false)
+//   reverse - Bit-mapping direction (true = direct byte write, false = inverted bit map)
 </span>
 Shift.<span class="c-fn">CharacterToBinary</span>(<span class="c-num">'A'</span>, <span class="c-kw">true</span>); <span class="c-cm">// Display binary representation of ASCII 'A'</span></code></pre>
                 </div>
