@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOC_CAT API Documentation</title>
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-green: #34d399;
+            --accent-purple: #c084fc;
+            --accent-amber: #fbbf24;
+            --border-color: #334155;
+            --code-bg: #090d16;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation */
+        #sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            overflow-y: auto;
+            padding: 1.5rem 1rem;
+            z-index: 100;
+        }
+
+        .sidebar-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin-bottom: 0.25rem;
+        }
+
+        .sidebar-subtitle {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.25rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            margin-bottom: 1.25rem;
+            outline: none;
+        }
+
+        .search-box:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .nav-section {
+            margin-bottom: 1.25rem;
+        }
+
+        .nav-section-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+            padding-left: 0.5rem;
+        }
+
+        .nav-list {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 0.2rem;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 0.35rem 0.6rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background-color: var(--bg-tertiary);
+            color: var(--accent-blue);
+        }
+
+        /* Main Content */
+        #main-content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 2.5rem 3rem;
+            max-width: 1200px;
+        }
+
+        header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .header-desc {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+        }
+
+        .badge-container {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background-color: var(--bg-tertiary);
+            color: var(--accent-green);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-blue);
+            margin: 2.5rem 0 1rem 0;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        h3 {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 1.5rem 0 0.75rem 0;
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0 1.5rem 0;
+            background-color: var(--bg-secondary);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        th,
+        td {
+            padding: 0.65rem 0.9rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.85rem;
+        }
+
+        th {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        td code {
+            color: var(--accent-amber);
+            background-color: var(--code-bg);
+            padding: 0.15rem 0.4rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            font-family: monospace;
+        }
+
+        /* Cards (Matching func-card layout) */
+        .func-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: border-color 0.2s ease;
+        }
+
+        .func-card:hover {
+            border-color: var(--accent-blue);
+        }
+
+        .func-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+        }
+
+        .func-signature {
+            font-family: monospace;
+            font-size: 1.1rem;
+            color: var(--accent-green);
+            font-weight: 700;
+            word-break: break-all;
+        }
+
+        .dataType {
+            color: #6699ff;
+        }
+
+        .func-type {
+            background-color: var(--bg-tertiary);
+            color: var(--accent-purple);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            margin-left: 0.5rem;
+        }
+
+        .func-desc {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+            font-size: 0.92rem;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-link {
+            display: inline-block;
+            background-color: var(--bg-tertiary);
+            color: var(--accent-blue);
+            text-decoration: none;
+            padding: 0.45rem 0.9rem;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .btn-link:hover {
+            background-color: var(--accent-blue);
+            color: var(--bg-primary);
+            border-color: var(--accent-blue);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-primary);
+            color: var(--text-secondary);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            border-color: var(--text-secondary);
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-bottom: 1rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 0.5rem;
+        }
+
+        .feature-list li {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            padding-left: 1.1rem;
+            position: relative;
+        }
+
+        .feature-list li::before {
+            content: "▸";
+            color: var(--accent-blue);
+            position: absolute;
+            left: 0;
+        }
+
+        /* Code Block Container */
+        .code-container {
+            position: relative;
+            background-color: var(--code-bg);
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            margin: 0.75rem 0;
+            overflow: hidden;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.4rem 1rem;
+            background-color: var(--bg-tertiary);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .copy-btn {
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 0.25rem 0.6rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            background-color: var(--accent-blue);
+            color: #000;
+        }
+
+        pre {
+            padding: 1rem;
+            overflow-x: auto;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 0.85rem;
+            color: #e2e8f0;
+            line-height: 1.5;
+        }
+
+        /* Syntax Highlighting Colors */
+        .c-kw {
+            color: #f43f5e;
+            font-weight: bold;
+        }
+
+        .c-fn {
+            color: #38bdf8;
+        }
+
+        .c-cm {
+            color: #64748b;
+            font-style: italic;
+        }
+
+        .c-num {
+            color: #f59e0b;
+        }
+
+        .c-var {
+            color: #34d399;
+        }
+
+        /* Toast notification */
+        #toast {
+            visibility: hidden;
+            min-width: 200px;
+            background-color: var(--accent-blue);
+            color: #000;
+            text-align: center;
+            border-radius: 4px;
+            padding: 0.75rem;
+            position: fixed;
+            z-index: 1000;
+            bottom: 30px;
+            right: 30px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Back to Top Button */
+        #backToTop {
+            display: none;
+            position: fixed;
+            bottom: 30px;
+            right: 10px;
+            z-index: 999;
+            width: 70px;
+            height: 45px;
+            padding: 0 10px;
+            white-space: nowrap;
+            border: 1px solid var(--accent-blue);
+            border-radius: 50px;
+            background-color: var(--accent-blue);
+            color: var(--bg-primary);
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        #backToTop:hover {
+            background-color: var(--bg-tertiary);
+            color: var(--accent-blue);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <nav id="sidebar">
+        <div class="sidebar-title">DOC_CAT API</div>
+        <div class="sidebar-subtitle">Documentation Home</div>
+
+        <input type="text" id="searchInput" class="search-box" placeholder="Search modules & guides..." onkeyup="filterNav()">
+
+        <div class="nav-section">
+            <div class="nav-section-title"><a href="#main-content"
+                    style="color: inherit; text-decoration: none;">Getting Started</a></div>
+            <ul class="nav-list">
+                <li class="nav-item"><a href="#overview" class="nav-link">Overview</a></li>
+                <li class="nav-item"><a href="#installation" class="nav-link">Installation & Dependencies</a></li>
+            </ul>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title"><a href="#library-modules"
+                    style="color: inherit; text-decoration: none;">Hardware Modules</a></div>
+            <ul class="nav-list">
+                <li class="nav-item"><a href="#module-lp503x" class="nav-link">LP503X (RGB LED Driver)</a></li>
+                <li class="nav-item"><a href="#module-hc74595" class="nav-link">HC74595 (Shift Register)</a></li>
+                <li class="nav-item"><a href="#module-dotmatrix" class="nav-link">DotMatrix (Graphics Engine)</a></li>
+            </ul>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title"><a href="#version-history"
+                    style="color: inherit; text-decoration: none;">Repository & Metadata</a></div>
+            <ul class="nav-list">
+                <li class="nav-item"><a href="#version-history" class="nav-link">Version History</a></li>
+                <li class="nav-item"><a href="#author-license" class="nav-link">Author & MIT License</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main id="main-content">
+        <header>
+            <h1>DOC_CAT Arduino Library</h1>
+            <div class="header-desc">A unified, low-overhead C++ hardware driver and framebuffer graphics suite for
+                embedded Arduino applications.
+            </div>
+            <div class="badge-container">
+                <span class="badge">Version 1.3.0</span>
+                <span class="badge">Arduino IDE 1.5.0+</span>
+                <span class="badge">MIT License</span>
+            </div>
+        </header>
+
+        <!-- Overview -->
+        <section id="overview">
+            <h2>Overview</h2>
+            <p>The
+                <code><a href="https://github.com/DinuraPasan/DOC_CAT" style="color: inherit; text-decoration: none;">DOC_CAT</a></code>
+                repository bundles optimized, lightweight Arduino C++ drivers designed to minimize SRAM consumption
+                while streamlining embedded hardware control. By exposing a single umbrella header
+                (<code>&lt;DOC_CAT.h&gt;</code>), developers can seamlessly combine constant-current RGB LED drivers,
+                daisy-chained shift registers and hardware-agnostic dot-matrix framebuffers within a unified project architecture.
+            </p>
+        </section>
+
+        <!-- Installation & Dependencies -->
+        <section id="installation">
+            <h2>Installation & Dependencies</h2>
+            <p>DOC_CAT is compatible with <strong>Arduino IDE 1.5.0 or newer</strong>, as well as PlatformIO and standard
+                AVR/ARM Arduino toolchains.</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Installation Method</th>
+                        <th>Instructions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>ZIP Library Import</code></td>
+                        <td>Download the repository archive from <a href="https://github.com/DinuraPasan/DOC_CAT" style="color: var(--accent-blue); text-decoration: none;">GitHub</a> and navigate to <strong>Sketch → Include Library → Add .ZIP Library...</strong> in the Arduino IDE.</td>
+                    </tr>
+                    <tr>
+                        <td><code>Manual Clone</code></td>
+                        <td>Clone <code>https://github.com/DinuraPasan/DOC_CAT.git</code> directly into your local <code>Documents/Arduino/libraries/</code> directory.</td>
+                    </tr>
+                    <tr>
+                        <td><code>Core Dependencies</code></td>
+                        <td>Uses standard built-in Arduino core libraries (<code>Arduino.h</code>, <code>Wire.h</code>, and <code>EEPROM.h</code>) with zero third-party external dependencies.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Library Modules -->
+        <section id="library-modules">
+            <h2>Library Modules & Class Overview</h2>
+            <p>Explore the hardware drivers and software engines included in the DOC_CAT repository. Click any module's
+                API Reference button to inspect full register maps, constructors, method signatures, and annotated code
+                examples.</p>
+
+            <!-- LP503X Card -->
+            <div class="func-card" id="module-lp503x">
+                <div class="func-header">
+                    <div class="func-signature">class LP503X</div>
+                    <div class="func-type">I2C RGB LED Driver</div>
+                </div>
+                <div class="func-desc">High-level and register-level controller for Texas Instruments <strong>LP5030
+                        (30-channel)</strong> and <strong>LP5036 (36-channel)</strong> constant-current I²C RGB LED
+                    drivers. Engineered for smooth, flicker-free color mixing and ultra-low power consumption.</div>
+                <ul class="feature-list">
+                    <li>Individual channel color &amp; brightness control (0–255)</li>
+                    <li>Global RGB bank control across up to 12 modules</li>
+                    <li>Logarithmic &amp; linear dimming curves + PWM dithering</li>
+                    <li>Configurable 25.5 mA / 35 mA max current &amp; standby modes</li>
+                    <li>Full register address macros (<code>0x00</code>–<code>0x38</code>)</li>
+                    <li>Serial Monitor diagnostic &amp; register inspection tools</li>
+                </ul>
+                <div class="card-actions">
+                    <a href="LP503X_API_Reference.html" class="btn-link">Open LP503X API Reference →</a>
+                    <a href="https://github.com/DinuraPasan/DOC_CAT/blob/main/src/LP503X.cpp" class="btn-link btn-secondary" target="_blank">View LP503X.cpp Source</a>
+                </div>
+            </div>
+
+            <!-- HC74595 Card -->
+            <div class="func-card" id="module-hc74595">
+                <div class="func-header">
+                    <div class="func-signature">class HC74595</div>
+                    <div class="func-type">Shift Register Controller</div>
+                </div>
+                <div class="func-desc">High-performance, low-RAM driver for daisy-chained <strong>SN74HC595</strong>
+                    8-bit serial-in, parallel-out shift registers. Uses only 1 byte of SRAM per cascaded IC to expand
+                    microcontroller GPIO outputs effortlessly.</div>
+                <ul class="feature-list">
+                    <li>Buffered bit manipulation (<code>NoUpdate</code> / <code>Update</code>)</li>
+                    <li>16-bit integer &amp; ASCII character binary visualization</li>
+                    <li>Multiplexed 7-segment display rendering (<code>int</code> &amp; <code>double</code>)</li>
+                    <li>Common-Anode and Common-Cathode display support</li>
+                    <li>6 built-in LED animation effects (Chase, Mirror, Random)</li>
+                    <li>Included 4-digit schematic &amp; pin wiring reference</li>
+                </ul>
+                <div class="card-actions">
+                    <a href="HC74595_API_Reference.html" class="btn-link">Open HC74595 API Reference →</a>
+                    <a href="https://github.com/DinuraPasan/DOC_CAT/blob/main/src/HC74595.cpp" class="btn-link btn-secondary" target="_blank">View HC74595.cpp Source</a>
+                </div>
+            </div>
+
+            <!-- DotMatrix Card -->
+            <div class="func-card" id="module-dotmatrix">
+                <div class="func-header">
+                    <div class="func-signature">class DotMatrix</div>
+                    <div class="func-type">Framebuffer Graphics Engine</div>
+                </div>
+                <div class="func-desc">Hardware-agnostic monochrome graphics engine for LED dot-matrix displays. Packs
+                    pixel states into a user-allocated RAM byte buffer (1 bit per LED), decoupling drawing logic from
+                    physical drivers like 74HC595, MAX7219, or HT16K33.</div>
+                <ul class="feature-list">
+                    <li>Arbitrary matrix resolution via bit-packed RAM buffer</li>
+                    <li>2D geometric primitives: Line, Rectangle, Circle, Triangle</li>
+                    <li>Sprite &amp; bitmap rendering with viewport cropping &amp; inversion</li>
+                    <li>EEPROM-backed 8×8 ASCII font table to conserve SRAM</li>
+                    <li>Smooth horizontal and vertical scrolling text engine</li>
+                    <li>Automatic coordinate bounds protection</li>
+                </ul>
+                <div class="card-actions">
+                    <a href="DotMatrix_API_Reference.html" class="btn-link">Open DotMatrix API Reference →</a>
+                    <a href="https://github.com/DinuraPasan/DOC_CAT/blob/main/src/DotMatrix.cpp" class="btn-link btn-secondary" target="_blank">View DotMatrix.cpp Source</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Version History -->
+        <section id="version-history">
+            <h2>Version History</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Release</th>
+                        <th>Changelog Summary</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>v1.3.0</code></td>
+                        <td>Comprehensive API reference documentation suite and standardized class interfaces across hardware drivers.</td>
+                    </tr>
+                    <tr>
+                        <td><code>v1.2.0</code></td>
+                        <td>Added the Texas Instruments <code>LP503X</code> (LP5030/LP5036) constant-current I²C RGB LED driver library.</td>
+                    </tr>
+                    <tr>
+                        <td><code>v1.1.0</code></td>
+                        <td>Added the <code>DotMatrix</code> framebuffer graphics engine and EEPROM-backed 8×8 font renderer.</td>
+                    </tr>
+                    <tr>
+                        <td><code>v1.0.0</code></td>
+                        <td>Initial release featuring <code>HC74595</code> shift register control and <code>DS3231</code> real-time clock support.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Author & License -->
+        <section id="author-license">
+            <h2>Author & License</h2>
+            <div class="func-card" id="license-card">
+                <div class="func-header">
+                    <div class="func-signature">Dinura Pasan — Open Source (MIT License)</div>
+                    <div class="func-type">Repository Info</div>
+                </div>
+                <div class="func-desc">Developed and maintained by <strong>Dinura Pasan</strong> to improve embedded
+                    application efficiency while reducing development time and hardware resource overhead. Licensed
+                    under the permissive <strong>MIT License</strong>.</div>
+                <div class="card-actions">
+                    <a href="https://github.com/DinuraPasan/DOC_CAT" class="btn-link" target="_blank">GitHub Repository</a>
+                    <a href="https://github.com/DinuraPasan/DOC_CAT/blob/main/LICENSE.md" class="btn-link btn-secondary" target="_blank">MIT License</a>
+                    <a href="https://www.linkedin.com/in/dinurapasan/" class="btn-link btn-secondary" target="_blank">LinkedIn</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Notification Toast -->
+    <div id="toast">Copied to clipboard!</div>
+
+    <!-- Back to Top Button -->
+    <button id="backToTop" onclick="scrollToTop()" title="Back to Top"><strong>⬆</strong></button>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Search Filter Functionality
+        function filterNav() {
+            const query = document.getElementById('searchInput').value
+                .toLowerCase()
+                .replace(/\*/g, '')
+                .trim();
+
+            const searchWords = query.split(/\s+/).filter(Boolean);
+            const sections = document.querySelectorAll('.nav-section');
+
+            sections.forEach(section => {
+                const title = section.querySelector('.nav-section-title');
+                const navItems = section.querySelectorAll('.nav-item');
+
+                const titleText = title.textContent.toLowerCase()
+                    .replace(/\s+/g, ' ').trim();
+
+                const titleMatch = searchWords.every(word =>
+                    titleText.includes(word)
+                );
+
+                let hasMatch = false;
+
+                navItems.forEach(item => {
+                    const itemText = item.textContent.toLowerCase()
+                        .replace(/\s+/g, ' ').trim();
+
+                    const itemMatch = searchWords.every(word =>
+                        itemText.includes(word)
+                    );
+
+                    item.style.display = (itemMatch || titleMatch) ? 'block' : 'none';
+
+                    if (itemMatch) hasMatch = true;
+                });
+
+                section.style.display = (titleMatch || hasMatch) ? 'block' : 'none';
+            });
+        }
+
+        // Clipboard Copy Handler with Fallback & Visual Feedback
+        function copyCode(buttonElement) {
+            const container = buttonElement.closest('.code-container');
+            const codeBlock = container.querySelector('code');
+            const codeText = codeBlock.innerText || codeBlock.textContent;
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(codeText).then(() => {
+                    showToast(buttonElement);
+                }).catch(err => {
+                    fallbackCopy(codeText, buttonElement);
+                });
+            } else {
+                fallbackCopy(codeText, buttonElement);
+            }
+        }
+
+        function fallbackCopy(text, buttonElement) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.top = "0";
+            textArea.style.left = "0";
+            textArea.style.opacity = "0";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+
+            try {
+                document.execCommand('copy');
+                showToast(buttonElement);
+            } catch (err) {
+                console.error('Fallback copy failed: ', err);
+            }
+
+            document.body.removeChild(textArea);
+        }
+
+        function showToast(buttonElement) {
+            const originalText = buttonElement.textContent;
+            buttonElement.textContent = 'Copied!';
+            buttonElement.style.backgroundColor = 'var(--accent-green)';
+            buttonElement.style.color = '#000';
+
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+
+            setTimeout(() => {
+                buttonElement.textContent = originalText;
+                buttonElement.style.backgroundColor = '';
+                buttonElement.style.color = '';
+                toast.classList.remove('show');
+            }, 1800);
+        }
+
+        // Back to Top Functionality
+        const backToTop = document.getElementById("backToTop");
+
+        window.addEventListener("scroll", () => {
+            backToTop.style.display = window.scrollY > 50 ? "block" : "none";
+        });
+
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+        }
+    </script>
+
+</body>
+
+</html>
