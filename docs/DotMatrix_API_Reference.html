@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DotMatrix Functional Reference</title>
+    <title>DotMatrix API Reference</title>
     <style>
         :root {
             --bg-primary: #0f172a;
@@ -383,7 +383,7 @@
     <!-- Sidebar -->
     <nav id="sidebar">
         <div class="sidebar-title">DOC_CAT API</div>
-        <div class="sidebar-subtitle">DotMatrix Functional Reference</div>
+        <div class="sidebar-subtitle">DotMatrix API Reference</div>
 
         <input type="text" id="searchInput" class="search-box" placeholder="Search functions..." onkeyup="filterNav()">
 
@@ -391,15 +391,15 @@
             <div class="nav-section-title"><a href="#main-content"
                     style="color: inherit; text-decoration: none;">Getting Started</a></div>
             <ul class="nav-list">
-                <li class="nav-item"><a href="#overview" class="nav-link">Overview & Architecture</a></li>
+                <li class="nav-item"><a href="#overview" class="nav-link">Overview</a></li>
                 <li class="nav-item"><a href="#basic-example" class="nav-link">Basic Example</a></li>
-                <li class="nav-item"><a href="#initialization" class="nav-link">DotMatrix(int, int, uint8_t*)</a></li>
+                <li class="nav-item"><a href="#initialization" class="nav-link">Initialization & Constructor</a></li>
             </ul>
         </div>
 
         <div class="nav-section">
             <div class="nav-section-title"><a href="#pixel-control-methods"
-                    style="color: inherit; text-decoration: none;">Pixel & Framebuffer Control</a></div>
+                    style="color: inherit; text-decoration: none;">Pixel Control</a></div>
             <ul class="nav-list">
                 <li class="nav-item"><a href="#Set" class="nav-link">Set(int, int, bool)</a></li>
                 <li class="nav-item"><a href="#SetAll" class="nav-link">SetAll(bool)</a></li>
@@ -412,7 +412,6 @@
             <ul class="nav-list">
                 <li class="nav-item"><a href="#DrawBitmap" class="nav-link">DrawBitmap(bool, int[], byte[])</a></li>
                 <li class="nav-item"><a href="#Text" class="nav-link">Text(char[], bool, int[])</a></li>
-                <li class="nav-item"><a href="#eeprom-font-table" class="nav-link">EEPROM Font Memory Map</a></li>
             </ul>
         </div>
 
@@ -431,14 +430,11 @@
     <!-- Main Content -->
     <main id="main-content">
         <header>
-            <h1>DotMatrix Functional Reference</h1>
-            <div class="header-desc">Complete Arduino API reference for the
-                <a href="https://github.com/DinuraPasan/DOC_CAT/blob/main/src/DotMatrix.cpp"
-                    style="color: inherit; text-decoration: none;">DotMatrix</a>
-                LED dot-matrix framebuffer, bitmap renderer, geometric graphics engine, and EEPROM font controller.
+            <h1>DotMatrix API Reference</h1>
+            <div class="header-desc">Complete Arduino API reference for the LED dot-matrix graphics engine.
             </div>
             <div class="badge-container">
-                <span class="badge">Version 1.2.0</span>
+                <span class="badge">Version 1.3.0</span>
                 <span class="badge">Framebuffer Graphics Engine</span>
                 <span class="badge">EEPROM Font Support</span>
                 <span class="badge">DOC_CAT Library</span>
@@ -447,42 +443,15 @@
 
         <!-- Overview -->
         <section id="overview">
-            <h2>Overview & Architecture</h2>
+            <h2>Overview</h2>
             <p>The
                 <code><a href="https://github.com/DinuraPasan/DOC_CAT/blob/main/src/DotMatrix.cpp" style="color: inherit; text-decoration: none;">DotMatrix</a></code>
                 class provides hardware-agnostic framebuffer graphics processing for LED dot-matrix displays in the
                 Arduino environment. Rather than binding directly to a specific driver IC, all rendering operations pack
                 pixel states into a user-allocated RAM byte buffer (1 bit per LED). This decouples graphics rendering
                 from physical shifting, enabling seamless integration with shift registers (such as
-                <code>HC74595</code>), MAX7219, HT16K33, or custom multiplexed row/column drivers.
+                HC74595), MAX7219, HT16K33, or custom multiplexed row/column drivers.
             </p>
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>Parameter / Concept</th>
-                        <th>Specification / Formula</th>
-                        <th>Description</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td><strong>Buffer Sizing</strong></td>
-                        <td><code>(width * height) / 8</code> (or <code>+ 1</code> if remainder &gt; 0)</td>
-                        <td>Each byte holds 8 monochrome pixel states packed linearly row by row.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Coordinate System</strong></td>
-                        <td>Origin <code>(0, 0)</code> at top-left corner</td>
-                        <td><code>x</code> spans <code>0 .. width - 1</code>; <code>y</code> spans <code>0 .. height - 1</code>.</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Hardware Output</strong></td>
-                        <td>User-defined <code>write()</code> routine</td>
-                        <td>Methods modify RAM immediately; user transfers buffer bytes to driver hardware.</td>
-                    </tr>
-                </tbody>
-            </table>
         </section>
 
         <!-- Basic Example -->
@@ -500,15 +469,37 @@
                 <pre><code><span class="c-cm">// Include DOC_CAT header file</span>
 <span class="c-kw">#include</span> <span class="c-var">&lt;DOC_CAT.h&gt;</span>
 
-<span class="c-cm">// Allocate RAM framebuffer for an 8x8 matrix (64 pixels / 8 bits = 8 bytes)</span>
+<span class="c-cm">// Coordinate axis layout for the matrix:
+//   X runs downward (rows: 0 .. X_Axis_LED - 1)
+//   Y runs rightward (columns: 0 .. Y_Axis_LED - 1)
+//
+//           0----------------------+...9
+//           |  ----------------------->Y
+//           |  |
+//           |  |
+//           |  |
+//           |  |
+//           |  |
+//           |  |
+//           |  |
+//           +  |
+//           .  |
+//           .  |
+//           .  V
+//           9  X
+
+// Framebuffer array holding packed pixel bits generated by DotMatrix.
+// Size formula:
+//   If (X_Axis_LED * Y_Axis_LED) is divisible by 8 -> (X * Y) / 8
+//   If there is a remainder                        -> ((X * Y) / 8) + 1
+// For an 8x8 matrix (64 bits = 8 bytes), `displayBuffer[8]` holds one bit per LED.</span>
 <span class="c-kw">byte</span> displayBuffer[<span class="c-num">8</span>];
 
 <span class="c-cm">// Instantiate DotMatrix controller for an 8x8 display</span>
 <span class="c-fn">DotMatrix</span> Matrix(<span class="c-num">8</span>, <span class="c-num">8</span>, displayBuffer);
 
 <span class="c-kw">void</span> <span class="c-fn">setup</span>() {
-    <span class="c-cm">// Clear all pixels in the framebuffer</span>
-    Matrix.<span class="c-fn">SetAll</span>(<span class="c-kw">false</span>);
+    <span class="c-cm">// Initialize serial or hardware bus (SPI, I2C, GPIO pins) for your driver IC here</span>
 }
 
 <span class="c-kw">void</span> <span class="c-fn">loop</span>() {
@@ -556,9 +547,9 @@
             </div>
         </section>
 
-        <!-- Pixel & Framebuffer Control Methods -->
+        <!-- Pixel Control Methods -->
         <section id="pixel-control-methods">
-            <h2>Pixel & Framebuffer Control</h2>
+            <h2>Pixel Control</h2>
 
             <div class="func-card" id="Set">
                 <div class="func-header">
@@ -588,7 +579,7 @@ Matrix.<span class="c-fn">Set</span>(<span class="c-num">3</span>, <span class="
                 <div class="func-header">
                     <div class="func-signature"><span class="dataType">void</span> SetAll(<span
                             class="dataType">bool</span> state)</div>
-                    <div class="func-type">Framebuffer Control</div>
+                    <div class="func-type">Pixel Control</div>
                 </div>
                 <div class="func-desc">Fills the entire dot-matrix framebuffer with a uniform state, turning all
                     pixels ON or clearing the entire display buffer to OFF.</div>
@@ -620,59 +611,6 @@ Matrix.<span class="c-fn">SetAll</span>(<span class="c-kw">false</span>); <span 
                 </div>
                 <div class="func-desc">Renders an arbitrary binary sprite or bitmap array into the framebuffer with
                     support for polarity inversion, viewport cropping, destination offsets, and source panning/scrolling.</div>
-
-                <table>
-                    <thead>
-                        <tr>
-                            <th><code>bitmap[]</code> Index</th>
-                            <th>Parameter Name</th>
-                            <th>Description</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><code>bitmap[0]</code></td>
-                            <td><code>Display_Width</code></td>
-                            <td>Width of the target rendering window in pixels.</td>
-                        </tr>
-                        <tr>
-                            <td><code>bitmap[1]</code></td>
-                            <td><code>Display_Height</code></td>
-                            <td>Height of the target rendering window in pixels.</td>
-                        </tr>
-                        <tr>
-                            <td><code>bitmap[2]</code></td>
-                            <td><code>Array_Width_Bytes</code></td>
-                            <td>Width of the source bitmap array measured in bytes (1 byte = 8 pixels).</td>
-                        </tr>
-                        <tr>
-                            <td><code>bitmap[3]</code></td>
-                            <td><code>Array_Height</code></td>
-                            <td>Height of the source bitmap array in pixel rows.</td>
-                        </tr>
-                        <tr>
-                            <td><code>bitmap[4]</code></td>
-                            <td><code>Start_X</code></td>
-                            <td>Destination X offset on the dot matrix.</td>
-                        </tr>
-                        <tr>
-                            <td><code>bitmap[5]</code></td>
-                            <td><code>Start_Y</code></td>
-                            <td>Destination Y offset on the dot matrix.</td>
-                        </tr>
-                        <tr>
-                            <td><code>bitmap[6]</code></td>
-                            <td><code>Move_X</code></td>
-                            <td>Horizontal source pan/crop offset (used for horizontal scrolling).</td>
-                        </tr>
-                        <tr>
-                            <td><code>bitmap[7]</code></td>
-                            <td><code>Move_Y</code></td>
-                            <td>Vertical source pan/crop offset (used for vertical scrolling).</td>
-                        </tr>
-                    </tbody>
-                </table>
-
                 <div class="code-container">
                     <div class="code-header">
                         <span>Arduino</span>
@@ -690,7 +628,15 @@ Matrix.<span class="c-fn">SetAll</span>(<span class="c-kw">false</span>); <span 
     B10000000
 };
 
-<span class="c-cm">// { Display_Width, Display_Height, Array_Width_Bytes, Array_Height, Start_X, Start_Y, Move_X, Move_Y }</span>
+<span class="c-cm">// Drawing & viewport parameters for DrawBitmap():
+//   [0] Display_Width          - Width of the target rendering window in pixels
+//   [1] Display_Height         - Height of the target rendering window in pixels
+//   [2] Array_Width_for_bytes  - Width of the source bitmap array measured in bytes (1 byte = 8 pixels)
+//   [3] Array_Height           - Height of the source bitmap array in pixel rows
+//   [4] Start_X                - Destination X offset on the dot matrix
+//   [5] Start_Y                - Destination Y offset on the dot matrix
+//   [6] Move_X                 - Horizontal source pan/crop offset (used for horizontal scrolling)
+//   [7] Move_Y                 - Vertical source pan/crop offset (used for vertical scrolling)</span>
 <span class="c-kw">int</span> bitmapConfig[<span class="c-num">8</span>] = { <span class="c-num">8</span>, <span class="c-num">8</span>, <span class="c-num">1</span>, <span class="c-num">8</span>, <span class="c-num">0</span>, <span class="c-num">0</span>, <span class="c-num">0</span>, <span class="c-num">0</span> };
 
 <span class="c-cm">// Draw bitmap with normal polarity (invert = true)</span>
@@ -708,99 +654,30 @@ Matrix.<span class="c-fn">DrawBitmap</span>(<span class="c-kw">true</span>, bitm
                 <div class="func-desc">Renders a null-terminated ASCII character string onto the dot matrix by looking
                     up 8x8 character glyphs pre-stored in non-volatile EEPROM memory. Supports smooth horizontal and
                     vertical scrolling via viewport offsets.</div>
-
-                <table>
-                    <thead>
-                        <tr>
-                            <th><code>drawParams[]</code> Index</th>
-                            <th>Parameter Name</th>
-                            <th>Description</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><code>drawParams[0]</code></td>
-                            <td><code>Display_Width</code></td>
-                            <td>Visible viewport width on the matrix in pixels.</td>
-                        </tr>
-                        <tr>
-                            <td><code>drawParams[1]</code></td>
-                            <td><code>Display_Height</code></td>
-                            <td>Visible viewport height on the matrix in pixels (typically 8).</td>
-                        </tr>
-                        <tr>
-                            <td><code>drawParams[2]</code></td>
-                            <td><code>Start_X</code></td>
-                            <td>Destination X position offset on the display.</td>
-                        </tr>
-                        <tr>
-                            <td><code>drawParams[3]</code></td>
-                            <td><code>Start_Y</code></td>
-                            <td>Destination Y position offset on the display.</td>
-                        </tr>
-                        <tr>
-                            <td><code>drawParams[4]</code></td>
-                            <td><code>Move_X</code></td>
-                            <td>Horizontal scroll offset in pixels (increment to scroll text left).</td>
-                        </tr>
-                        <tr>
-                            <td><code>drawParams[5]</code></td>
-                            <td><code>Move_Y</code></td>
-                            <td>Vertical scroll offset in pixels.</td>
-                        </tr>
-                    </tbody>
-                </table>
-
                 <div class="code-container">
                     <div class="code-header">
                         <span>Arduino</span>
                         <button class="copy-btn" onclick="copyCode(this)">Copy</button>
                     </div>
-                    <pre><code><span class="c-cm">// Prerequisite: Provision EEPROM font table once using EEPROM_Write_Font.ino</span>
+                    <pre><code><span class="c-cm">// Prerequisite: DotMatrix::Text() reads 8x8 glyphs directly from microcontroller EEPROM to conserve SRAM. Before calling Text(), flash the EEPROM_Write_Font.ino sketch once to provision the 855-byte font table.</span>
 <span class="c-kw">char</span> messageText[] = <span class="c-var">"Hello World"</span>;
 
-<span class="c-cm">// { Display_Width, Display_Height, Start_X, Start_Y, Move_X, Move_Y }</span>
+<span class="c-cm">// Text & viewport parameters passed to `Matrix.Text()`:
+//   [0] Display_Width  - Visible viewport width on the matrix in pixels
+//   [1] Display_Height - Visible viewport height on the matrix in pixels (typically 8)
+//   [2] Start_X        - Destination X position offset on the display
+//   [3] Start_Y        - Destination Y position offset on the display
+//   [4] Move_X         - Horizontal scroll offset in pixels (increment to scroll text left)
+//   [5] Move_Y         - Vertical scroll offset in pixels</span>
 <span class="c-kw">int</span> textConfig[<span class="c-num">6</span>] = { <span class="c-num">8</span>, <span class="c-num">8</span>, <span class="c-num">0</span>, <span class="c-num">0</span>, <span class="c-num">0</span>, <span class="c-num">0</span> };
 
 <span class="c-cm">// Scroll string horizontally across the 8x8 matrix (8 pixels per character)</span>
 <span class="c-kw">for</span> (<span class="c-kw">int</span> i = <span class="c-num">0</span>; i &lt; strlen(messageText) * <span class="c-num">8</span>; i++) {
     textConfig[<span class="c-num">4</span>] = i;
+    <span class="c-cm">// Draw bitmap with normal polarity (invert = true)</span>
     Matrix.<span class="c-fn">Text</span>(messageText, <span class="c-kw">true</span>, textConfig);
 }</code></pre>
                 </div>
-            </div>
-
-            <!-- EEPROM Font Table Block -->
-            <div class="func-card" id="eeprom-font-table">
-                <div class="func-header">
-                    <div class="func-signature">EEPROM Font Storage Layout (95 ASCII Characters)</div>
-                    <div class="func-type">Memory Architecture</div>
-                </div>
-                <div class="func-desc"><code>DotMatrix::Text()</code> reads 8x8 glyphs directly from microcontroller
-                    EEPROM to conserve SRAM. Before calling <code>Text()</code>, flash the
-                    <code>EEPROM_Write_Font.ino</code> sketch once to provision the 855-byte font table.
-                </div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>EEPROM Address Range</th>
-                            <th>Size</th>
-                            <th>Contents & Structure</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><code>0x0000 – 0x005E</code> (0 – 94)</td>
-                            <td>95 Bytes</td>
-                            <td>ASCII lookup key table (<code>'A'-'Z'</code>, <code>'a'-'z'</code>, <code>'0'-'9'</code>, symbols, space).</td>
-                        </tr>
-                        <tr>
-                            <td><code>0x005F – 0x0356</code> (95 – 854)</td>
-                            <td>760 Bytes</td>
-                            <td>95 contiguous 8x8 bitmap glyphs (8 bytes per character; offset = <code>95 + (index * 8)</code>).</td>
-                        </tr>
-                    </tbody>
-                </table>
             </div>
         </section>
 
@@ -899,8 +776,7 @@ Matrix.<span class="c-fn">Circle</span>(<span class="c-num">4</span>, <span clas
                     <div class="func-type">2D Primitive</div>
                 </div>
                 <div class="func-desc">Draws a triangle wireframe connecting three arbitrary vertex coordinates
-                    <code>(x1, y1)</code>, <code>(x2, y2)</code>, and <code>(x3, y3)</code>. (Note: Method name
-                    <code>Trangale</code> matches the library C++ symbol signature.)</div>
+                    <code>(x1, y1)</code>, <code>(x2, y2)</code>, and <code>(x3, y3)</code>.</div>
                 <div class="code-container">
                     <div class="code-header">
                         <span>Arduino</span>
